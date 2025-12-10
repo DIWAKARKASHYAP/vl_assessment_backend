@@ -36,7 +36,7 @@ app.post("/api/auth/login", login);
         LISTING ROUTES (SUPPLIER)
 =========================== */
 app.post(
-  "/api/create_listings",
+  "/api/listings",
   verifyToken,
   verifyRole(["supplier"]),
   createListing
