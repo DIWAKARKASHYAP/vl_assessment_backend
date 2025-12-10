@@ -1,0 +1,610 @@
+// ============================================
+// B2B MARKETPLACE - API PAYLOADS FOR TESTING
+// ============================================
+
+/* 
+BASE URL: http://localhost:5000
+All requests with * require Authorization header
+Authorization: Bearer <JWT_TOKEN>
+*/
+
+// ============================================
+// 1. AUTH ENDPOINTS
+// ============================================
+
+// 1.1 SIGNUP - Supplier
+POST /api/auth/signup
+Content-Type: application/json
+
+{
+  "username": "supplier_john",
+  "email": "supplier@example.com",
+  "password": "password123",
+  "role": "supplier",
+  "company_name": "ABC Manufacturing Co."
+}
+
+RESPONSE (201):
+{
+  "success": true,
+  "message": "Account created successfully",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "user_id_1",
+    "username": "supplier_john",
+    "email": "supplier@example.com",
+    "role": "supplier",
+    "company_name": "ABC Manufacturing Co."
+  }
+}
+
+---
+
+// 1.2 SIGNUP - Buyer
+POST /api/auth/signup
+Content-Type: application/json
+
+{
+  "username": "buyer_jane",
+  "email": "buyer@example.com",
+  "password": "password123",
+  "role": "buyer",
+  "company_name": "XYZ Trading Ltd."
+}
+
+RESPONSE (201):
+{
+  "success": true,
+  "message": "Account created successfully",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "user_id_2",
+    "username": "buyer_jane",
+    "email": "buyer@example.com",
+    "role": "buyer",
+    "company_name": "XYZ Trading Ltd."
+  }
+}
+
+---
+
+// 1.3 LOGIN
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "supplier@example.com",
+  "password": "password123"
+}
+
+RESPONSE (200):
+{
+  "success": true,
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": "user_id_1",
+    "username": "supplier_john",
+    "email": "supplier@example.com",
+    "role": "supplier",
+    "company_name": "ABC Manufacturing Co."
+  }
+}
+
+---
+
+// ============================================
+// 2. LISTING ENDPOINTS (SUPPLIER)
+// ============================================
+
+// 2.1 CREATE LISTING - Fixed Pricing
+POST /api/listings
+Content-Type: application/json
+Authorization: Bearer <SUPPLIER_TOKEN>
+
+{
+  "category": "raw_material",
+  "name": "Steel Bars Grade A",
+  "description": "High-quality steel bars suitable for construction",
+  "quantity_available": 1000,
+  "unit": "kg",
+  "location_country": "India",
+  "pricing_mode": "fixed",
+  "unit_price": 50.99
+}
+
+RESPONSE (201):
+{
+  "success": true,
+  "message": "Listing created successfully",
+  "listing": {
+    "_id": "listing_id_1",
+    "supplier_id": "user_id_1",
+    "category": "raw_material",
+    "name": "Steel Bars Grade A",
+    "description": "High-quality steel bars suitable for construction",
+    "quantity_available": 1000,
+    "unit": "kg",
+    "location_country": "India",
+    "pricing_mode": "fixed",
+    "unit_price": 50.99,
+    "is_active": true,
+    "createdAt": "2025-01-15T10:30:00Z",
+    "updatedAt": "2025-01-15T10:30:00Z"
+  }
+}
+
+---
+
+// 2.2 CREATE LISTING - RFQ Only
+POST /api/listings
+Content-Type: application/json
+Authorization: Bearer <SUPPLIER_TOKEN>
+
+{
+  "category": "service",
+  "name": "Industrial Consulting Services",
+  "description": "Expert consulting for manufacturing optimization",
+  "quantity_available": 100,
+  "unit": "piece",
+  "location_country": "USA",
+  "pricing_mode": "rfq_only"
+}
+
+RESPONSE (201):
+{
+  "success": true,
+  "message": "Listing created successfully",
+  "listing": {
+    "_id": "listing_id_2",
+    "supplier_id": "user_id_1",
+    "category": "service",
+    "name": "Industrial Consulting Services",
+    "description": "Expert consulting for manufacturing optimization",
+    "quantity_available": 100,
+    "unit": "piece",
+    "location_country": "USA",
+    "pricing_mode": "rfq_only",
+    "is_active": true,
+    "createdAt": "2025-01-15T10:35:00Z",
+    "updatedAt": "2025-01-15T10:35:00Z"
+  }
+}
+
+---
+
+// 2.3 GET MY LISTINGS
+GET /api/listings/my-listings
+Authorization: Bearer <SUPPLIER_TOKEN>
+
+RESPONSE (200):
+{
+  "success": true,
+  "listings": [
+    {
+      "_id": "listing_id_1",
+      "supplier_id": {
+        "_id": "user_id_1",
+        "username": "supplier_john",
+        "company_name": "ABC Manufacturing Co."
+      },
+      "category": "raw_material",
+      "name": "Steel Bars Grade A",
+      "quantity_available": 1000,
+      "unit": "kg",
+      "location_country": "India",
+      "pricing_mode": "fixed",
+      "unit_price": 50.99,
+      "is_active": true
+    },
+    {
+      "_id": "listing_id_2",
+      "supplier_id": {
+        "_id": "user_id_1",
+        "username": "supplier_john",
+        "company_name": "ABC Manufacturing Co."
+      },
+      "category": "service",
+      "name": "Industrial Consulting Services",
+      "quantity_available": 100,
+      "unit": "piece",
+      "location_country": "USA",
+      "pricing_mode": "rfq_only",
+      "is_active": true
+    }
+  ]
+}
+
+---
+
+// 2.4 UPDATE LISTING
+PUT /api/listings/listing_id_1
+Content-Type: application/json
+Authorization: Bearer <SUPPLIER_TOKEN>
+
+{
+  "quantity_available": 500,
+  "unit_price": 55.50,
+  "description": "Updated description with premium grade"
+}
+
+RESPONSE (200):
+{
+  "success": true,
+  "message": "Listing updated successfully",
+  "listing": {
+    "_id": "listing_id_1",
+    "supplier_id": "user_id_1",
+    "category": "raw_material",
+    "name": "Steel Bars Grade A",
+    "quantity_available": 500,
+    "unit": "kg",
+    "location_country": "India",
+    "pricing_mode": "fixed",
+    "unit_price": 55.50,
+    "is_active": true
+  }
+}
+
+---
+
+// ============================================
+// 3. LISTING ENDPOINTS (BUYER)
+// ============================================
+
+// 3.1 GET ALL ACTIVE LISTINGS
+GET /api/listings
+Authorization: Bearer <BUYER_TOKEN>
+
+RESPONSE (200):
+{
+  "success": true,
+  "listings": [
+    {
+      "_id": "listing_id_1",
+      "supplier_id": {
+        "_id": "user_id_1",
+        "username": "supplier_john",
+        "company_name": "ABC Manufacturing Co."
+      },
+      "category": "raw_material",
+      "name": "Steel Bars Grade A",
+      "description": "High-quality steel bars suitable for construction",
+      "quantity_available": 500,
+      "unit": "kg",
+      "location_country": "India",
+      "pricing_mode": "fixed",
+      "unit_price": 55.50,
+      "is_active": true
+    },
+    {
+      "_id": "listing_id_2",
+      "supplier_id": {
+        "_id": "user_id_1",
+        "username": "supplier_john",
+        "company_name": "ABC Manufacturing Co."
+      },
+      "category": "service",
+      "name": "Industrial Consulting Services",
+      "quantity_available": 100,
+      "unit": "piece",
+      "location_country": "USA",
+      "pricing_mode": "rfq_only",
+      "is_active": true
+    }
+  ]
+}
+
+---
+
+// 3.2 GET LISTINGS WITH CATEGORY FILTER
+GET /api/listings?category=raw_material
+Authorization: Bearer <BUYER_TOKEN>
+
+RESPONSE (200):
+{
+  "success": true,
+  "listings": [
+    {
+      "_id": "listing_id_1",
+      "category": "raw_material",
+      "name": "Steel Bars Grade A",
+      "quantity_available": 500,
+      "unit": "kg",
+      "location_country": "India",
+      "pricing_mode": "fixed",
+      "unit_price": 55.50
+    }
+  ]
+}
+
+---
+
+// ============================================
+// 4. REQUEST ENDPOINTS (BUYER)
+// ============================================
+
+// 4.1 CREATE REQUEST FOR FIXED-PRICE LISTING
+POST /api/requests
+Content-Type: application/json
+Authorization: Bearer <BUYER_TOKEN>
+
+{
+  "listing_id": "listing_id_1",
+  "requested_quantity": 100,
+  "message": "Need delivery by end of month"
+}
+
+RESPONSE (201):
+{
+  "success": true,
+  "message": "Request created successfully",
+  "request": {
+    "_id": "request_id_1",
+    "listing_id": "listing_id_1",
+    "buyer_id": "user_id_2",
+    "supplier_id": "user_id_1",
+    "requested_quantity": 100,
+    "message": "Need delivery by end of month",
+    "status": "pending",
+    "createdAt": "2025-01-15T11:00:00Z",
+    "updatedAt": "2025-01-15T11:00:00Z"
+  }
+}
+
+---
+
+// 4.2 CREATE REQUEST FOR RFQ-ONLY LISTING (WITHOUT PRICE VISIBLE)
+POST /api/requests
+Content-Type: application/json
+Authorization: Bearer <BUYER_TOKEN>
+
+{
+  "listing_id": "listing_id_2",
+  "requested_quantity": 50,
+  "message": "Requesting quote for consulting services, prefer weekly sessions"
+}
+
+RESPONSE (201):
+{
+  "success": true,
+  "message": "Request created successfully",
+  "request": {
+    "_id": "request_id_2",
+    "listing_id": "listing_id_2",
+    "buyer_id": "user_id_2",
+    "supplier_id": "user_id_1",
+    "requested_quantity": 50,
+    "message": "Requesting quote for consulting services, prefer weekly sessions",
+    "status": "pending",
+    "createdAt": "2025-01-15T11:05:00Z",
+    "updatedAt": "2025-01-15T11:05:00Z"
+  }
+}
+
+---
+
+// 4.3 GET MY REQUESTS (BUYER)
+GET /api/requests/my-requests
+Authorization: Bearer <BUYER_TOKEN>
+
+RESPONSE (200):
+{
+  "success": true,
+  "requests": [
+    {
+      "_id": "request_id_1",
+      "listing_id": {
+        "_id": "listing_id_1",
+        "name": "Steel Bars Grade A",
+        "category": "raw_material",
+        "unit": "kg",
+        "quantity_available": 500,
+        "unit_price": 55.50
+      },
+      "supplier_id": {
+        "_id": "user_id_1",
+        "username": "supplier_john",
+        "company_name": "ABC Manufacturing Co."
+      },
+      "requested_quantity": 100,
+      "message": "Need delivery by end of month",
+      "status": "pending",
+      "createdAt": "2025-01-15T11:00:00Z"
+    },
+    {
+      "_id": "request_id_2",
+      "listing_id": {
+        "_id": "listing_id_2",
+        "name": "Industrial Consulting Services",
+        "category": "service",
+        "unit": "piece",
+        "quantity_available": 100
+      },
+      "supplier_id": {
+        "_id": "user_id_1",
+        "username": "supplier_john",
+        "company_name": "ABC Manufacturing Co."
+      },
+      "requested_quantity": 50,
+      "message": "Requesting quote for consulting services",
+      "status": "pending",
+      "createdAt": "2025-01-15T11:05:00Z"
+    }
+  ]
+}
+
+---
+
+// ============================================
+// 5. REQUEST ENDPOINTS (SUPPLIER)
+// ============================================
+
+// 5.1 GET INCOMING REQUESTS
+GET /api/requests/incoming
+Authorization: Bearer <SUPPLIER_TOKEN>
+
+RESPONSE (200):
+{
+  "success": true,
+  "requests": [
+    {
+      "_id": "request_id_1",
+      "listing_id": {
+        "_id": "listing_id_1",
+        "name": "Steel Bars Grade A",
+        "category": "raw_material",
+        "quantity_available": 500,
+        "unit": "kg"
+      },
+      "buyer_id": {
+        "_id": "user_id_2",
+        "username": "buyer_jane",
+        "company_name": "XYZ Trading Ltd.",
+        "email": "buyer@example.com"
+      },
+      "requested_quantity": 100,
+      "message": "Need delivery by end of month",
+      "status": "pending",
+      "createdAt": "2025-01-15T11:00:00Z"
+    },
+    {
+      "_id": "request_id_2",
+      "listing_id": {
+        "_id": "listing_id_2",
+        "name": "Industrial Consulting Services",
+        "category": "service",
+        "quantity_available": 100,
+        "unit": "piece"
+      },
+      "buyer_id": {
+        "_id": "user_id_2",
+        "username": "buyer_jane",
+        "company_name": "XYZ Trading Ltd.",
+        "email": "buyer@example.com"
+      },
+      "requested_quantity": 50,
+      "message": "Requesting quote for consulting services",
+      "status": "pending",
+      "createdAt": "2025-01-15T11:05:00Z"
+    }
+  ]
+}
+
+---
+
+// 5.2 ACCEPT REQUEST
+PUT /api/requests/request_id_1/status
+Content-Type: application/json
+Authorization: Bearer <SUPPLIER_TOKEN>
+
+{
+  "status": "accepted"
+}
+
+RESPONSE (200):
+{
+  "success": true,
+  "message": "Request accepted successfully",
+  "request": {
+    "_id": "request_id_1",
+    "listing_id": "listing_id_1",
+    "buyer_id": "user_id_2",
+    "supplier_id": "user_id_1",
+    "requested_quantity": 100,
+    "message": "Need delivery by end of month",
+    "status": "accepted",
+    "createdAt": "2025-01-15T11:00:00Z",
+    "updatedAt": "2025-01-15T11:30:00Z"
+  }
+}
+
+---
+
+// 5.3 REJECT REQUEST
+PUT /api/requests/request_id_2/status
+Content-Type: application/json
+Authorization: Bearer <SUPPLIER_TOKEN>
+
+{
+  "status": "rejected"
+}
+
+RESPONSE (200):
+{
+  "success": true,
+  "message": "Request rejected successfully",
+  "request": {
+    "_id": "request_id_2",
+    "listing_id": "listing_id_2",
+    "buyer_id": "user_id_2",
+    "supplier_id": "user_id_1",
+    "requested_quantity": 50,
+    "message": "Requesting quote for consulting services",
+    "status": "rejected",
+    "createdAt": "2025-01-15T11:05:00Z",
+    "updatedAt": "2025-01-15T11:35:00Z"
+  }
+}
+
+---
+
+// ============================================
+// 6. HEALTH CHECK
+// ============================================
+
+GET /api/health
+
+RESPONSE (200):
+{
+  "success": true,
+  "message": "Server is running"
+}
+
+---
+
+// ============================================
+// ERROR RESPONSES
+// ============================================
+
+// Invalid email/password on login
+RESPONSE (401):
+{
+  "success": false,
+  "message": "Invalid email or password"
+}
+
+// Missing required fields
+RESPONSE (400):
+{
+  "success": false,
+  "message": "All fields are required"
+}
+
+// Unauthorized access (no token)
+RESPONSE (401):
+{
+  "success": false,
+  "message": "No token provided"
+}
+
+// Forbidden (role-based access)
+RESPONSE (403):
+{
+  "success": false,
+  "message": "Access denied. Insufficient permissions."
+}
+
+// Quantity exceeds available
+RESPONSE (400):
+{
+  "success": false,
+  "message": "Requested quantity exceeds available quantity"
+}
+
+// Listing not found
+RESPONSE (404):
+{
+  "success": false,
+  "message": "Listing not found"
+}
